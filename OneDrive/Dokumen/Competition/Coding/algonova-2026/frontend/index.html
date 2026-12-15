@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <title>WijakStudio</title>
+        <meta name="claude:search" content="Prototipe UI WijakStudio, pembuat karya digital berbasis prompt. Ada sidebar proyek, chat AI, preview dengan terminal log, mode fokus, riwayat versi, dan tombol Lakukan. Gaya minimalis putih dan abu-abu; data tiruan tanpa backend.">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <link rel="stylesheet" href="styles.css">
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <div id="app">
+            <header>
+                <button class="ib" id="hb" aria-label="Menu">☰</button>
+                <b class="brand">WijakStudio</b>
+                <span class="sp"></span>
+                <button class="ib" id="sb" aria-label="Cari proyek">⌕</button>
+                <button class="ib" id="sg" aria-label="Pengaturan">⚙</button>
+            </header>
+            <div id="main">
+                <aside id="side">
+                    <button class="btn pri" id="nw">+ Karya baru</button>
+                    <div id="plist"></div>
+                </aside>
+                <div id="ov"></div>
+                <section id="ws">
+                    <div id="pbar">
+                        <b id="pname"></b>
+                        <span id="sv" role="status" aria-live="polite"></span>
+                        <span class="sp"></span>
+                        <button class="btn" id="vh">Riwayat versi</button>
+                        <button class="btn pri" id="fx" hidden>✕ Keluar fokus</button>
+                    </div>
+                    <div id="tabs">
+                        <button data-t="chat">Chat</button>
+                        <button data-t="prev">Preview</button>
+                    </div>
+                    <div id="panes">
+                        <div id="chatPane">
+                            <div class="tb">
+                                <b>Chat</b>
+                                <span class="sp"></span>
+                                <select id="mode" aria-label="Mode AI">
+                                    <option>Otomatis (AI menentukan)</option>
+                                    <option disabled>Mode manual (belum ditentukan)</option>
+                                </select>
+                                <button class="ib btn" id="fc" aria-label="Fokus Chat" title="Fokus Chat">⛶</button>
+                            </div>
+                            <div id="msgs" aria-live="polite"></div>
+                            <div id="dobar">
+                                <button class="pri" id="do">Lakukan</button>
+                            </div>
+                            <div class="cmp">
+                                <textarea id="in" rows="1" placeholder="Jelaskan apa yang ingin kamu buat" aria-label="Pesan"></textarea>
+                                <button class="pri" id="send">Kirim</button>
+                            </div>
+                        </div>
+                        <div id="div" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Ubah ukuran Chat dan Preview"></div>
+                        <div id="pvPane">
+                            <div class="tb">
+                                <b>Preview</b>
+                                <span class="sp"></span>
+                                <button class="btn" id="edit">Edit</button>
+                                <button class="btn pri" id="psave" disabled>Simpan</button>
+                                <button class="ib btn" id="pm" aria-label="Menu Preview">⋯</button>
+                                <button class="ib btn" id="fp" aria-label="Fokus Preview" title="Fokus Preview">⛶</button>
+                                <button class="ib btn" id="ph" aria-label="Sembunyikan Preview" title="Sembunyikan Preview">▸</button>
+                            </div>
+                            <div id="fw">
+                                <iframe id="fr" title="Preview"></iframe>
+                                <div class="ov" id="ld" hidden>Memuat preview…</div>
+                                <div class="ov" id="er" role="alert" hidden></div>
+                            </div>
+                            <pre id="term" aria-label="Log terminal"></pre>
+                        </div>
+                        <button id="hnd" aria-label="Tampilkan Preview">◀</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+        <div id="sp" hidden>
+            <input id="sq" placeholder="Cari nama proyek" aria-label="Cari nama proyek">
+            <div id="sr"></div>
+        </div>
+        <div id="nt"></div>
+        <div id="pop" hidden></div>
+        <div class="bk" id="md" hidden>
+            <div class="mc" role="dialog" aria-modal="true" aria-labelledby="mt">
+                <h3 id="mt"></h3>
+                <div id="mb"></div>
+                <div class="mf" id="mf"></div>
+            </div>
+        </div>
+    </body>
+</html>
