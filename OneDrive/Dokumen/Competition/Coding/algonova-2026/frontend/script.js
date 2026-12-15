@@ -94,7 +94,11 @@ function inline(k, t, retry) {
     $('#nt').append(d);
 }
 
+let modalOpener = null;
+let popTrigger = null;
+
 function modal(t, body, btns) {
+    modalOpener = $('#pop').contains(document.activeElement) ? popTrigger : document.activeElement;
     $('#mt').textContent = t;
     $('#mb').innerHTML = body;
     const f = $('#mf');
@@ -112,11 +116,30 @@ function modal(t, body, btns) {
     (($('#mb input') || f.lastChild) || { focus() {} }).focus();
 }
 
-const closeM = () => ($('#md').hidden = true);
+const closeM = () => {
+    if ($('#md').hidden) return;
+    $('#md').hidden = true;
+    if (modalOpener && modalOpener.isConnected) modalOpener.focus();
+    modalOpener = null;
+};
 $('#md').onclick = (e) => {
     if (e.target.id === 'md') closeM();
 };
 addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' && !$('#md').hidden) {
+        const items = [...$('#md').querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')].filter((el) => !el.disabled && el.offsetParent !== null);
+        if (items.length) {
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (e.shiftKey && (document.activeElement === first || !$('#md').contains(document.activeElement))) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && (document.activeElement === last || !$('#md').contains(document.activeElement))) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+    }
     if (e.key === 'Escape') {
         closeM();
         $('#pop').hidden = true;
@@ -125,6 +148,7 @@ addEventListener('keydown', (e) => {
 });
 
 function pop(el, items) {
+    popTrigger = el;
     const r = el.getBoundingClientRect();
     const o = $('#pop');
     o.innerHTML = '';
@@ -133,8 +157,8 @@ function pop(el, items) {
         b.className = 'mi';
         b.textContent = i.t;
         b.onclick = () => {
-            o.hidden = true;
             i.f();
+            o.hidden = true;
         };
         o.append(b);
     });
@@ -160,7 +184,11 @@ function view() {
     $('#app').classList.toggle('fo', !!ui.focus);
     $('#fx').hidden = !ui.focus;
     $('#vh').hidden = false;
-    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === ui.tab));
+    document.querySelectorAll('#tabs button').forEach((b) => {
+        const on = b.dataset.t === ui.tab;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on);
+    });
     $('#pname').textContent = ui.sec === 'res' ? tR(p) : tC(p);
 
     const row = (x, s, t) => `<div class="pi ch ${x === p && ui.sec === s ? 'on' : ''}" data-id="${x.id}" data-s="${s}"><button class="pn" data-open>${esc(t)}</button><button class="ib" data-menu aria-label="Menu ${esc(t)}">⋯</button></div>`;
@@ -418,7 +446,7 @@ function rename(p, s) {
     const cu = s === 'res' ? tR(p) : tC(p);
     modal(
         'Ubah judul',
-        `<input id="rn" maxlength="50" value="${esc(cu)}" aria-label="Judul"><p id="re" style="color:var(--red);font-size:13px;margin:6px 0 0" role="alert"></p><p style="color:var(--mut);font-size:13px;margin:4px 0 0">Maksimal 50 karakter, tidak boleh kosong.</p>`,
+        `<input id="rn" maxlength="50" value="${esc(cu)}" aria-label="Judul"><p id="re" class="err" role="alert"></p><p class="hint">Maksimal 50 karakter, tidak boleh kosong.</p>`,
         [
             { t: 'Batal' },
             {
@@ -489,7 +517,7 @@ function sres() {
     const r = P.filter((p) => [p.name, tC(p), tR(p)].some((t) => t.toLowerCase().includes(q)));
     $('#sr').innerHTML = r.length
         ? r.map((p) => `<button class="mi" data-i="${p.id}">${esc(tC(p))}</button>`).join('')
-        : '<p style="color:var(--mut);margin:8px">Tidak ada proyek yang cocok.</p>';
+        : '<p class="sempty">Tidak ada proyek yang cocok.</p>';
 }
 
 $('#sb').onclick = () => {
@@ -516,7 +544,7 @@ $('#sr').onclick = (e) => {
 };
 $('#sg').onclick = () => modal(
     'Settings',
-    '<p style="color:var(--mut)">Isi Settings belum ditentukan, termasuk cakupan pencarian tambahan.</p>',
+    '<p class="mut">Isi Settings belum ditentukan, termasuk cakupan pencarian tambahan.</p>',
     [{ t: 'Tutup', c: 'pri' }]
 );
 
@@ -590,7 +618,7 @@ $('#vh').onclick = () => {
         'Riwayat versi',
         v.length
             ? [...v].reverse().map((x) => `<div class="v"><button aria-expanded="false"><span class="ar">▸</span> Versi ${x.n}</button><div class="d" hidden>${esc(x.time)}<br>${esc(x.sum)}</div></div>`).join('')
-            : '<p style="color:var(--mut)">Belum ada versi yang diterapkan.</p>',
+            : '<p class="mut">Belum ada versi yang diterapkan.</p>',
         [{ t: 'Tutup', c: 'pri' }]
     );
     $('#mb').onclick = (e) => {
