@@ -7,9 +7,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({
 }[c]));
 const mob = () => matchMedia('(max-width:759px)').matches;
 
-let nid = 0;
 let P = [];
 let cur;
+let chatCtl = null;
 const ui = {
     hide: false,
     focus: null,
@@ -20,51 +20,71 @@ const ui = {
     sec: 'chat'
 };
 
-const mk = (n) => ({
-    id: ++nid,
-    name: n,
-    msgs: [],
-    draft: null,
-    code: null,
-    ver: [],
-    log: [],
-    pv: 'ready',
-    err: null,
-    busy: false,
-    applying: false,
-    fresh: true,
-    key: 0
-});
-
 const GUARD = '<script>onerror=(m,s,l)=>parent.postMessage({wj:1,m:String(m),l},"*")<\\/script>';
-
-function tpl(k, t) {
-    t = esc(t);
-    const s = '<style>body{font:16px system-ui;margin:0;padding:24px;color:#17171a}input,button{font:inherit;padding:8px 10px;margin:4px 0}button{background:#17171a;color:#fff;border:0;border-radius:8px}.c{max-width:420px;margin:auto}li{padding:6px 0;border-bottom:1px solid #eee}</style>';
-    return s + ({
-        Kalkulator: `<div class=c><h2>${t}</h2><input id=a type=number placeholder="Angka pertama"><br><input id=b type=number placeholder="Angka kedua"><br><button onclick="r.textContent='Hasil: '+(+a.value + +b.value)">Hitung</button><p id=r></p></div>`,
-        Tracker: `<div class=c><h2>${t}</h2><input id=i placeholder="Tambah item"> <button onclick="if(i.value){var e=document.createElement('li');e.textContent=i.value;l.appendChild(e);i.value=''}">Tambah</button><ul id=l></ul></div>`,
-        Website: `<div class=c><h1>${t}</h1><p>Halaman sederhana dari permintaanmu.</p><button>Mulai</button></div>`
-    })[k];
-}
 
 const tC = (p) => p.ct || 'Chat tentang ' + p.name;
 const tR = (p) => p.rt || 'Tool untuk ' + p.name;
 
-const p1 = mk('Karya baru');
-const p2 = mk('Kalkulator tagihan');
-p2.fresh = false;
-p2.code = tpl('Kalkulator', 'Kalkulator tagihan');
-p2.msgs = [
-    { r: 'u', t: 'Buat kalkulator tagihan' },
-    { r: 'a', t: 'Kalkulator sudah diterapkan.' }
-];
-p2.ver = [{ n: 1, time: '14 Des 2026, 09.10', sum: 'Buat kalkulator tagihan' }];
-p2.log = ['[sistem] Versi 1 diterapkan'];
-P = [p1, p2];
-cur = p1;
+async function api(method, url, body, signal) {
+    const opt = { method, headers: {} };
+    if (body !== undefined) {
+        opt.headers['Content-Type'] = 'application/json';
+        opt.body = JSON.stringify(body);
+    }
+    if (signal) opt.signal = signal;
+    const res = await fetch(url, opt);
+    let data = null;
+    try {
+        data = await res.json();
+    } catch (_) {}
+    if (!res.ok) throw new Error((data && data.error) || 'Permintaan gagal (' + res.status + ').');
+    return data;
+}
 
-const lg = (p, t) => p.log.push('[' + new Date().toLocaleTimeString('id-ID') + '] ' + t);
+function initProject(d) {
+    return {
+        id: d.id,
+        name: d.name,
+        ct: d.ct || '',
+        rt: d.rt || '',
+        msgs: d.msgs || [],
+        draft: d.draft || null,
+        code: d.code || null,
+        ver: d.ver || [],
+        log: d.log || [],
+        fresh: !!d.fresh,
+        key: d.key || 0,
+        pv: 'ready',
+        err: null,
+        busy: false,
+        applying: false
+    };
+}
+
+function mergeProject(p, d) {
+    p.name = d.name;
+    p.ct = d.ct || '';
+    p.rt = d.rt || '';
+    p.msgs = d.msgs || [];
+    p.draft = d.draft || null;
+    p.code = d.code || null;
+    p.ver = d.ver || [];
+    p.log = d.log || [];
+    p.fresh = !!d.fresh;
+    p.key = d.key || 0;
+}
+
+function replaceProjects(list) {
+    const old = new Map(P.map((p) => [p.id, p]));
+    P = list.map((d) => {
+        const p = old.get(d.id);
+        if (p) {
+            mergeProject(p, d);
+            return p;
+        }
+        return initProject(d);
+    });
+}
 
 /* notifikasi */
 function toast(t) {
@@ -107,8 +127,13 @@ function modal(t, body, btns) {
         const e = document.createElement('button');
         e.className = 'btn ' + (b.c || '');
         e.textContent = b.t;
-        e.onclick = () => {
-            if (!b.f || b.f() !== false) closeM();
+        e.onclick = async () => {
+            if (!b.f) {
+                closeM();
+                return;
+            }
+            const r = await b.f();
+            if (r !== false) closeM();
         };
         f.append(e);
     });
@@ -173,6 +198,7 @@ document.addEventListener('click', (e) => {
 
 /* render */
 function view() {
+    if (!cur) return;
     const p = cur;
     const ws = $('#ws');
     ws.className = [
@@ -235,7 +261,20 @@ let st;
 function autosave() {
     setSave('Saving...');
     clearTimeout(st);
-    st = setTimeout(() => setSave(navigator.onLine ? 'Saved' : 'Failed, error: tidak ada koneksi'), 600);
+    const p = cur;
+    st = setTimeout(async () => {
+        if (!P.includes(p)) return;
+        if (!navigator.onLine) {
+            if (cur === p) setSave('Failed, error: tidak ada koneksi');
+            return;
+        }
+        try {
+            await api('POST', '/api/projects/' + p.id + '/save');
+            if (cur === p) setSave('Saved');
+        } catch (_) {
+            if (cur === p) setSave('Failed, error: tidak ada koneksi');
+        }
+    }, 600);
 }
 
 addEventListener('offline', () => {
@@ -249,86 +288,87 @@ addEventListener('online', () => {
 });
 
 /* chat & AI tiruan */
-function reply(p, v) {
-    if (/\?\s*$|^(apa|kenapa|bagaimana|apakah|jelaskan)\b/i.test(v)) return {
-        r: 'a',
-        t: 'Itu pertanyaan, jadi saya hanya menjawab tanpa mengubah karya. Jika ingin saya membuat atau mengubah sesuatu, jelaskan hasil yang diinginkan.'
-    };
-    const k = /kalkulator|hitung/i.test(v) ? 'Kalkulator' : /tracker|catat|lacak/i.test(v) ? 'Tracker' : 'Website';
-    let h = tpl(k, p.name);
-    if (/bug/i.test(v)) h += '<script>undefinedFunction()<\\/script>';
-    p.draft = { html: h, prompt: v, fail: /error/i.test(v) };
-    return {
-        r: 'a',
-        t: `Saya pilih ${k === 'Website' ? 'website sederhana' : k.toLowerCase()} untuk kebutuhan ini. Alternatifnya, bisa dibuat sebagai dashboard ringkas.\n\nHasil ini masih draft. Tekan Lakukan untuk menerapkannya.\n\nSaya juga punya ide menambahkan ekspor ke tampilan cetak. Mau disimpan sebagai catatan, dikerjakan, atau diabaikan?`
-    };
-}
-
-function send() {
+async function send() {
     const p = cur;
     const v = $('#in').value.trim();
     if (!v || p.busy) return;
     $('#in').value = '';
-    if (p.fresh) {
-        p.name = v.slice(0, 28);
-        p.fresh = false;
-    }
     p.msgs.push({ r: 'u', t: v });
     p.busy = true;
-    lg(p, 'Permintaan dikirim ke AI');
     view();
-    autosave();
-    p.timer = setTimeout(() => {
+    chatCtl = new AbortController();
+    try {
+        const d = await api('POST', '/api/projects/' + p.id + '/messages', { text: v }, chatCtl.signal);
+        mergeProject(p, d.project);
         p.busy = false;
-        p.msgs.push(reply(p, v));
-        lg(p, p.draft ? 'Draft dibuat (belum diterapkan)' : 'Jawaban diterima');
-        view();
-        autosave();
-    }, 1400);
+        if (p === cur) {
+            view();
+            autosave();
+        }
+    } catch (e) {
+        p.busy = false;
+        if (e.name !== 'AbortError') {
+            p.msgs.push({ r: 'c', t: 'Gagal mengirim pesan.' });
+            if (p === cur) {
+                view();
+                inline('send', e.message || 'Gagal mengirim pesan ke server.', null);
+            }
+        } else if (p === cur) {
+            view();
+        }
+    } finally {
+        chatCtl = null;
+    }
 }
 
-function stop() {
+async function stop() {
     const p = cur;
-    clearTimeout(p.timer);
+    if (chatCtl) chatCtl.abort();
     p.busy = false;
-    p.msgs.push({ r: 'c', t: 'Proses dihentikan.' });
-    lg(p, 'Proses dihentikan pengguna');
     view();
+    try {
+        const d = await api('POST', '/api/projects/' + p.id + '/stop');
+        mergeProject(p, d.project);
+        if (p === cur) view();
+    } catch (_) {
+        p.msgs.push({ r: 'c', t: 'Proses dihentikan.' });
+        if (p === cur) view();
+    }
 }
 
-function apply() {
+async function apply() {
     const p = cur;
     if (!p.draft || p.applying) return;
     p.applying = true;
     p.err = null;
-    lg(p, 'Menerapkan draft...');
     if (p.code) p.pv = 'loading';
     view();
-    setTimeout(() => {
-        if (p.draft.fail && !p.draft.tried) {
-            p.draft.tried = 1;
-            p.applying = false;
+    try {
+        const d = await api('POST', '/api/projects/' + p.id + '/apply');
+        mergeProject(p, d.project);
+        p.applying = false;
+        if (!d.ok) {
             p.pv = 'ready';
-            lg(p, 'Gagal menerapkan: layanan tidak merespons');
-            view();
-            if (p === cur) inline('apply', 'Gagal menerapkan perubahan: layanan tidak merespons.', apply);
+            if (p === cur) {
+                view();
+                inline('apply', d.error || 'Gagal menerapkan perubahan.', d.retry ? apply : null);
+            }
             return;
         }
-        p.code = p.draft.html;
-        p.key++;
         p.pv = 'loading';
-        p.ver.push({
-            n: p.ver.length + 1,
-            time: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
-            sum: p.draft.prompt
-        });
-        p.draft = null;
+        if (p === cur) {
+            view();
+            autosave();
+            toast('Perubahan diterapkan');
+        }
+    } catch (e) {
         p.applying = false;
-        lg(p, 'Versi ' + p.ver.length + ' diterapkan');
-        view();
-        autosave();
-        if (p === cur) toast('Perubahan diterapkan');
-    }, 1000);
+        p.pv = 'ready';
+        if (p === cur) {
+            view();
+            inline('apply', e.message || 'Gagal menerapkan perubahan: tidak ada koneksi.', apply);
+        }
+    }
 }
 
 $('#fr').onload = () => setTimeout(() => {
@@ -340,13 +380,18 @@ $('#fr').onload = () => setTimeout(() => {
 
 addEventListener('message', (e) => {
     if (e.source !== $('#fr').contentWindow || !e.data || !e.data.wj) return;
-    cur.pv = 'error';
-    cur.err = {
+    const p = cur;
+    if (!p) return;
+    p.pv = 'error';
+    p.err = {
         msg: 'Kode preview mengalami kesalahan saat dijalankan: ' + e.data.m,
         code: 'JS_RUNTIME_ERROR, baris ' + e.data.l
     };
-    lg(cur, 'Error: ' + e.data.m);
     view();
+    api('POST', '/api/projects/' + p.id + '/preview-error', { message: e.data.m, line: e.data.l }).then((d) => {
+        mergeProject(p, d.project);
+        if (p === cur) view();
+    }).catch(() => {});
 });
 
 $('#send').onclick = send;
@@ -369,9 +414,15 @@ function guard(fn) {
             {
                 t: 'Buang draft dan pindah',
                 c: 'pri',
-                f: () => {
-                    cur.draft = null;
-                    fn();
+                f: async () => {
+                    try {
+                        const d = await api('POST', '/api/projects/' + cur.id + '/discard-draft');
+                        mergeProject(cur, d.project);
+                        await fn();
+                    } catch (e) {
+                        inline('guard', e.message || 'Gagal membuang draft.', null);
+                        return false;
+                    }
                 }
             }
         ]);
@@ -381,8 +432,11 @@ function guard(fn) {
 }
 
 function open(p) {
-    clearTimeout(cur.timer);
-    cur.busy = false;
+    if (chatCtl) {
+        chatCtl.abort();
+        chatCtl = null;
+    }
+    if (cur) cur.busy = false;
     cur = p;
     ui.focus = null;
     ui.tab = 'chat';
@@ -433,16 +487,20 @@ $('#plist').onclick = (e) => {
     }
 };
 
-$('#nw').onclick = () => guard(() => {
-    const p = mk('Karya baru');
-    P.unshift(p);
-    ui.o.chat = true;
-    ui.sec = 'chat';
-    open(p);
+$('#nw').onclick = () => guard(async () => {
+    try {
+        const d = await api('POST', '/api/projects');
+        const p = initProject(d.project);
+        P.unshift(p);
+        ui.o.chat = true;
+        ui.sec = 'chat';
+        open(p);
+    } catch (e) {
+        inline('new', e.message || 'Gagal membuat proyek baru.', null);
+    }
 });
 
 function rename(p, s) {
-    const k = s === 'res' ? 'rt' : 'ct';
     const cu = s === 'res' ? tR(p) : tC(p);
     modal(
         'Ubah judul',
@@ -452,21 +510,17 @@ function rename(p, s) {
             {
                 t: 'Simpan',
                 c: 'pri',
-                f: () => {
-                    const v = $('#rn').value.trim();
-                    const e = $('#re');
-                    if (!v) {
-                        e.textContent = 'Judul tidak boleh kosong.';
+                f: async () => {
+                    try {
+                        const d = await api('PATCH', '/api/projects/' + p.id + '/title', { section: s, value: $('#rn').value });
+                        mergeProject(p, d.project);
+                        view();
+                        autosave();
+                        toast('Judul diubah');
+                    } catch (e) {
+                        $('#re').textContent = e.message || 'Gagal menyimpan judul.';
                         return false;
                     }
-                    if (v.length > 50) {
-                        e.textContent = 'Judul maksimal 50 karakter (sekarang ' + v.length + ').';
-                        return false;
-                    }
-                    p[k] = v;
-                    view();
-                    autosave();
-                    toast('Judul diubah');
                 }
             }
         ]
@@ -482,16 +536,22 @@ function del(p, s) {
             {
                 t: 'Hapus',
                 c: 'dng',
-                f: () => {
-                    P = P.filter((x) => x !== p);
-                    if (!P.length) P = [mk('Karya baru')];
-                    if (p === cur) {
-                        clearTimeout(p.timer);
-                        cur = P[0];
+                f: async () => {
+                    try {
+                        const d = await api('DELETE', '/api/projects/' + p.id);
+                        if (p === cur && chatCtl) {
+                            chatCtl.abort();
+                            chatCtl = null;
+                        }
+                        replaceProjects(d.projects);
+                        if (!P.includes(cur)) cur = P[0];
+                        view();
+                        autosave();
+                        toast('Proyek dihapus');
+                    } catch (e) {
+                        inline('del', e.message || 'Gagal menghapus proyek.', null);
+                        return false;
                     }
-                    view();
-                    autosave();
-                    toast('Proyek dihapus');
                 }
             }
         ]
@@ -585,17 +645,22 @@ hnd.onpointerup = (e) => {
     hx = null;
 };
 
-function saveEdit() {
+async function saveEdit() {
     const p = cur;
     if (!ui.edit) return;
     ui.edit = false;
     try {
         $('#fr').contentDocument.designMode = 'off';
     } catch (_) {}
-    p.msgs.push({ r: 'c', t: 'Perubahan tata letak Preview disimpan dan dikirim ke AI sebagai konteks.' });
-    lg(p, 'Perubahan tata letak dikirim ke AI');
     view();
-    toast('Perubahan tata letak disimpan');
+    try {
+        const d = await api('POST', '/api/projects/' + p.id + '/layout');
+        mergeProject(p, d.project);
+        if (p === cur) view();
+        toast('Perubahan tata letak disimpan');
+    } catch (e) {
+        if (p === cur) inline('layout', e.message || 'Gagal menyimpan perubahan tata letak.', null);
+    }
 }
 
 $('#edit').onclick = () => {
@@ -655,5 +720,17 @@ addEventListener('resize', () => {
     view();
 });
 
-setSave('Saved');
-view();
+async function init() {
+    try {
+        const d = await api('GET', '/api/projects');
+        replaceProjects(d.projects || []);
+        cur = P[0];
+        if (!cur) throw new Error('Tidak ada proyek.');
+        setSave('Saved');
+        view();
+    } catch (e) {
+        setSave('Failed, error: tidak ada koneksi');
+        inline('load', 'Gagal memuat proyek dari server.', init);
+    }
+}
+init();
