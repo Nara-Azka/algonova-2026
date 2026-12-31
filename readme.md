@@ -3,6 +3,9 @@
 Dibuat: 30/12/2026 - 17:41
 Penjelasan perubahan: Semua cookie login dan reset memakai `Secure`. Untuk tes lewat HTTP (misalnya IP jaringan lokal), isi `COOKIE_SECURE=false` di `backend/.env`.
 
+31/12/2026 - 16:13
+Penjelasan perubahan: Email OTP dikirim lewat API Brevo (HTTPS), bukan SMTP. Variabel: `BREVO_API_KEY` dan `MAIL_FROM` (pengirim terverifikasi di Brevo). `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` tidak dipakai lagi.
+
 31/12/2026 - 07:29
 Penjelasan perubahan: `backend/data/store.json` dan `backend/cmd/data/store.json` tidak dipakai lagi karena data disimpan di Supabase. Keduanya boleh dihapus.
 

@@ -162,7 +162,7 @@ func SendOTP(a otpAccount) (otpReply, int) {
 		since = time.Now().UTC().Format(time.RFC3339Nano)
 	}
 	expires := time.Now().UTC().Add(otpTTL).Format(time.RFC3339Nano)
-	// Dicatat sebelum dikirim: kegagalan SMTP tetap dihitung.
+	// Dicatat sebelum dikirim: kegagalan kirim tetap dihitung.
 	// attempts sengaja tidak disentuh agar kirim ulang tidak mereset batas input.
 	row := map[string]any{
 		"email": a.Email, "code_hmac": hash, "expires_at": expires,
