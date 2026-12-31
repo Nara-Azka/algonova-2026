@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <title>Reset password · WijakStudio</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <link rel="stylesheet" href="styles.css">
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <div id="rst">
+            <main class="rm">
+                <section class="card" aria-labelledby="rt">
+                    <h1 id="rt">Reset password</h1>
+                    <p id="re" class="re" role="alert" hidden></p>
+
+                    <!-- Langkah 1: email. Langkah OTP ada di auth/otp. -->
+                    <form id="ef" novalidate hidden>
+                        <div class="f">
+                            <label for="email">Email<span class="req" aria-hidden="true">*</span></label>
+                            <input type="email" id="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254" aria-describedby="email-h email-e">
+                            <p id="email-h" class="h">Masukkan email akunmu, bukan username.</p>
+                            <p id="email-e" class="e" hidden></p>
+                        </div>
+                        <button type="submit" class="pri">Kirim kode</button>
+                    </form>
+
+                    <!-- Langkah 2: password baru, setelah OTP benar. -->
+                    <form id="pf" novalidate hidden>
+                        <p class="h">Selesaikan dalam <strong id="left">03:00</strong>.</p>
+                        <div class="f">
+                            <span class="lbl-w">
+                                <label for="password">Password baru<span class="req" aria-hidden="true">*</span></label>
+                                <button type="button" id="pt" class="ptog" aria-pressed="false">Tampilkan</button>
+                            </span>
+                            <input type="password" id="password" autocomplete="new-password" required minlength="8" maxlength="128" aria-describedby="password-h password-e">
+                            <p id="password-h" class="h">Minimal 8 karakter.</p>
+                            <p id="password-e" class="e" hidden></p>
+                        </div>
+                        <div class="f">
+                            <label for="confirm">Ulangi password baru<span class="req" aria-hidden="true">*</span></label>
+                            <input type="password" id="confirm" autocomplete="new-password" required maxlength="128" aria-describedby="confirm-e">
+                            <p id="confirm-e" class="e" hidden></p>
+                        </div>
+                        <button type="submit" class="pri">Simpan password</button>
+                    </form>
+
+                    <p class="alt">Ingat password? <a href="../login/">Masuk</a></p>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>

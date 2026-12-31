@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <title>Buat akun · WijakStudio</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="claude:search" content="Halaman register WijakStudio. Form email dan password dengan label di atas, pesan error inline, dan tombol Buat akun. Gaya minimalis putih dan abu-abu, mengikuti tata letak aplikasi utama.">
+        <link rel="stylesheet" href="styles.css">
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <div id="reg">
+            <main class="rm">
+                <section class="card" aria-label="Formulir buat akun">
+                    <form id="rf" novalidate>
+                        <h1 id="rt">Buat akun</h1>
+
+                        <p id="re" class="re" role="alert" aria-live="polite" hidden></p>
+
+                        <div class="f">
+                            <label for="username">
+                                Username<span class="req" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                autocomplete="username"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                required
+                                maxlength="25"
+                                aria-describedby="username-h username-e"
+                            >
+                            <p id="username-h" class="h">Maksimal 25 karakter.</p>
+                            <p id="username-e" class="e" hidden></p>
+                        </div>
+
+                        <div class="f">
+                            <label for="email">
+                                Email<span class="req" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                autocomplete="username"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                required
+                                aria-describedby="email-h email-e"
+                            >
+                            <p id="email-h" class="h">Kami tidak akan mempublikasikan alamat ini.</p>
+                            <p id="email-e" class="e" hidden></p>
+                        </div>
+
+                        <div class="f">
+                            <span class="lbl-w">
+                                <label for="password">
+                                    Password<span class="req" aria-hidden="true">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    id="pt"
+                                    class="ptog"
+                                    aria-pressed="false"
+                                    aria-label="Tampilkan password"
+                                >
+                                    Tampilkan
+                                </button>
+                            </span>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                autocomplete="new-password"
+                                required
+                                minlength="8"
+                                maxlength="128"
+                                aria-describedby="password-h password-e"
+                            >
+                            <p id="password-h" class="h">Minimal 8 karakter.</p>
+                            <p id="password-e" class="e" hidden></p>
+                        </div>
+
+                        <div class="f bn">
+                            <button type="submit" id="submit" class="pri">Buat akun</button>
+                        </div>
+                    </form>
+
+                    <p class="alt">
+                        Sudah punya akun?
+                        <a href="../login/" data-login>Masuk</a>
+                    </p>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,8 @@
+**/.env
+**/.env.*
+**/data
+.dump
+.rsch
+bug
+.git
+skills

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <title>Masuk · WijakStudio</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="claude:search" content="Halaman login WijakStudio. Form email dan password dengan label di atas, pesan error inline, dan tombol Masuk. Gaya minimalis putih dan abu-abu, mengikuti tata letak aplikasi utama.">
+        <link rel="stylesheet" href="styles.css">
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <div id="log">
+            <main class="lm">
+                <section class="card" aria-label="Formulir masuk">
+                    <form id="lf" novalidate>
+                        <h1 id="lt">Masuk</h1>
+
+                        <p id="le" class="re" role="alert" aria-live="polite" hidden></p>
+
+                        <div class="f">
+                            <label for="username">
+                                Username atau email<span class="req" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                autocomplete="username"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                required
+                                aria-describedby="username-h username-e"
+                            >
+                            <p id="username-h" class="h">Masukkan username atau email yang terdaftar.</p>
+                            <p id="username-e" class="e" hidden></p>
+                        </div>
+
+                        <div class="f">
+                            <span class="lbl-w">
+                                <label for="password">
+                                    Password<span class="req" aria-hidden="true">*</span>
+                                </label>
+                                <a href="../reset-password/" id="forgot" class="fg">Lupa Password</a>
+                                <button
+                                    type="button"
+                                    id="pt"
+                                    class="ptog"
+                                    aria-pressed="false"
+                                    aria-label="Tampilkan password"
+                                >
+                                    Tampilkan
+                                </button>
+                            </span>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                autocomplete="current-password"
+                                required
+                                minlength="8"
+                                maxlength="128"
+                                aria-describedby="password-h password-e"
+                            >
+                            <p id="password-h" class="h">Minimal 8 karakter.</p>
+                            <p id="password-e" class="e" hidden></p>
+                        </div>
+
+                        <div class="f bn">
+                            <button type="submit" id="submit" class="pri">Masuk</button>
+                        </div>
+                    </form>
+
+                    <p class="alt">
+                        Belum punya akun?
+                        <a href="../register/" data-register>Buat akun</a>
+                    </p>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>

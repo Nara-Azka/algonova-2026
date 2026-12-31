@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <title>Verifikasi email · WijakStudio</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <link rel="stylesheet" href="styles.css">
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <div id="otp">
+            <main class="rm">
+                <p class="brand">WijakStudio</p>
+                <section class="card" aria-labelledby="ot">
+                    <h1 id="ot">Verifikasi email</h1>
+                    <p class="h">Masukkan 6 digit kode untuk <strong id="mail">email kamu</strong>.</p>
+
+                    <p id="note" class="h" hidden>Kode hanya dikirim jika email ini terdaftar. Reset password dibatasi 3 kali per hari.</p>
+
+                    <p id="msg" class="msg" role="status" hidden></p>
+
+                    <form id="of" method="post" novalidate>
+                        <div class="f">
+                            <label for="code">Kode verifikasi</label>
+                            <!-- Sengaja tanpa atribut name agar kode tidak pernah ikut terkirim lewat URL. -->
+                            <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code"
+                                placeholder="000000" spellcheck="false" aria-describedby="exp">
+                            <p id="exp" class="h">Berlaku <span id="ttl">--:--</span> lagi</p>
+                        </div>
+                        <button type="submit" id="submit" class="pri" disabled>Verifikasi kode</button>
+                    </form>
+
+                    <p class="alt">
+                        Belum menerima kode?
+                        <button type="button" id="resend" disabled>Kirim ulang</button>
+                    </p>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>

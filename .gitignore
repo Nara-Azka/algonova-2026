@@ -1,0 +1,6 @@
+.freebuff/
+.dump/
+.rsch/
+.bug/
+.skills/
+backend/.env
